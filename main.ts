@@ -1,20 +1,24 @@
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+// One line about one very specific cat. The whole cat has to fit in it:
+// the crooked ear, the 4 a.m. yowling, the laptop that is no longer mine.
 
-// One line that carries the whole cat: the 4 a.m. ritual, the stolen chair,
-// and the houseplant crime, all in a single breath.
-function catLine(): string {
-  return "My orange tabby Miso wakes me at 4 a.m. by sitting on my face, steals my chair the second I stand, and knocked my fern off the shelf just to watch it fall — he pays no rent.";
-}
+import * as files from "node:fs";
+import * as paths from "node:path";
 
-const line = catLine();
-if (line.length < 1 || line.length > 200) {
-  throw new Error(`entry line must be 1-200 characters, got ${line.length}`);
-}
-if (line.trim().length === 0 || line.includes("\n")) {
-  throw new Error("entry line must be a single non-empty line");
+const catLine =
+  "Miso, my orange tabby with one crooked ear, yowls at 4 a.m. for breakfast, then naps on my laptop like rent is a rumor.";
+
+const shapeRules: Array<[string, boolean]> = [
+  ["line must hold some text", catLine.trim().length > 0],
+  ["line must stay within 200 characters", catLine.length <= 200],
+  ["line must stay on one line", !catLine.includes("\n")],
+];
+
+for (const [complaint, passed] of shapeRules) {
+  if (!passed) {
+    throw new Error(`cat line failed its shape check: ${complaint}`);
+  }
 }
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+files.mkdirSync(outDir, { recursive: true });
+files.writeFileSync(paths.join(outDir, "entry.txt"), catLine, { encoding: "utf8" });
